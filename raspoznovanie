@@ -3,46 +3,28 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class FileCheck {
-
     public static void main(String[] args) {
-
-        Scanner scan = new Scanner(System.in);
-
-        System.out.println("Введите название файла:");
-        String path = scan.nextLine();
-
-        try {
-            FileInputStream stream = new FileInputStream(path);
-
-            int first = stream.read();
-            int second = stream.read();
-            int third = stream.read();
-            int fourth = stream.read();
-
-            stream.close();
-
-            String result = "Тип файла неизвестен";
-
-            if (first == 0xFF && second == 0xD8 && third == 0xFF) {
-                result = "Файл формата JPG";
-            }
-            else if (first == 0x89 && second == 0x50 &&
-                     third == 0x4E && fourth == 0x47) {
-                result = "Файл формата PNG";
-            }
-            else if (first == 0x47 && second == 0x49 && third == 0x46) {
-                result = "Файл формата GIF";
-            }
-            else if (first == 0x49 && second == 0x44 && third == 0x33) {
-                result = "Файл формата MP3";
-            }
-
+        Scanner sc = new Scanner(System.in);
+        System.out.print("введи путь к файлу: ");
+        try (FileInputStream in = new FileInputStream(sc.nextLine())) {
+            byte[] bytes = in.readNBytes(8);
+            // проверяем начало файла, а не расширение
+            String result = "неизвестный тип";
+            if (starts(bytes, 0xFF, 0xD8, 0xFF)) result = "JPG";
+            else if (starts(bytes, 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) result = "PNG";
+            else if (starts(bytes, 0x47, 0x49, 0x46)) result = "GIF";
+            else if (starts(bytes, 0x49, 0x44, 0x33)) result = "MP3";
             System.out.println(result);
-
         } catch (IOException e) {
-            System.out.println("Не удалось открыть файл!");
+            System.out.println("не удалось открыть файл");
         }
+    }
 
-        scan.close();
+    static boolean starts(byte[] bytes, int... magic) {
+        if (bytes.length < magic.length) return false;
+        for (int i = 0; i < magic.length; i++) {
+            if ((bytes[i] & 255) != magic[i]) return false;
+        }
+        return true;
     }
 }
