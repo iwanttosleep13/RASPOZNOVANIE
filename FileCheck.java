@@ -1,5 +1,4 @@
-import java.io.FileInputStream;
-import java.io.IOException;
+import java.io.*;
 import java.util.Scanner;
 
 public class FileCheck {
@@ -7,24 +6,26 @@ public class FileCheck {
         Scanner sc = new Scanner(System.in);
         System.out.print("введи путь к файлу: ");
         try (FileInputStream in = new FileInputStream(sc.nextLine())) {
-            byte[] bytes = in.readNBytes(8);
-            // проверяем начало файла, а не расширение
-            String result = "неизвестный тип";
-            if (starts(bytes, 0xFF, 0xD8, 0xFF)) result = "JPG";
-            else if (starts(bytes, 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) result = "PNG";
-            else if (starts(bytes, 0x47, 0x49, 0x46)) result = "GIF";
-            else if (starts(bytes, 0x49, 0x44, 0x33)) result = "MP3";
-            System.out.println(result);
+            int a = in.read();
+            int b = in.read();
+            int c = in.read();
+            int d = in.read();
+            // проверяем первые байты файла
+            if (a == 0xFF && b == 0xD8 && c == 0xFF) {
+                System.out.println("JPG");
+            } else if (a == 0x89 && b == 0x50 && c == 0x4E && d == 0x47
+                    && in.read() == 0x0D && in.read() == 0x0A && in.read() == 0x1A && in.read() == 0x0A) {
+                System.out.println("PNG");
+            } else if (a == 0x47 && b == 0x49 && c == 0x46) {
+                System.out.println("GIF");
+            } else if (a == 0x49 && b == 0x44 && c == 0x33) {
+                System.out.println("MP3");
+            } else {
+                System.out.println("неизвестный тип");
+            }
         } catch (IOException e) {
             System.out.println("не удалось открыть файл");
         }
-    }
-
-    static boolean starts(byte[] bytes, int... magic) {
-        if (bytes.length < magic.length) return false;
-        for (int i = 0; i < magic.length; i++) {
-            if ((bytes[i] & 255) != magic[i]) return false;
-        }
-        return true;
+        sc.close();
     }
 }
